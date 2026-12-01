@@ -17,14 +17,21 @@ export default function Reveal({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (prefersReducedMotion() || !root.current) return;
     const ctx = gsap.context(() => {
+      // Things in the first screen (#top) animate right away on load, so they can never stay hidden
+      // at the bottom edge of a phone screen waiting for a scroll.
+      const onLoad = (el: Element) => !!el.closest("#top");
+
       gsap.utils.toArray<HTMLElement>("[data-reveal='lines']").forEach((el) => {
         gsap.from(el.querySelectorAll(".mask > span"), {
           yPercent: 115, duration: 1.2, ease: "expo.out", stagger: 0.08,
-          scrollTrigger: { trigger: el, start: "top 90%" },
+          ...(onLoad(el) ? { delay: 0.2 } : { scrollTrigger: { trigger: el, start: "top 90%" } }),
         });
       });
       gsap.utils.toArray<HTMLElement>("[data-reveal='fade']").forEach((el) => {
-        gsap.from(el, { opacity: 0, y: 30, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+        gsap.from(el, {
+          opacity: 0, y: 30, duration: 1, ease: "expo.out",
+          ...(onLoad(el) ? { delay: 0.5 } : { scrollTrigger: { trigger: el, start: "top 92%" } }),
+        });
       });
       gsap.utils.toArray<HTMLElement>("[data-reveal='stagger']").forEach((el) => {
         gsap.from(el.children, { opacity: 0, y: 24, duration: 0.9, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: el, start: "top 90%" } });
