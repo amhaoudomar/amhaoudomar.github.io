@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────
+   Palette: grid paper → cobalt blue → black, with lime + orange accents.
+   Change these to re-theme the whole site.
+   ───────────────────────────────────────────── */
+:root {
+  --paper: #f2f0e9;     /* grid paper */
+  --grid: rgba(70, 110, 170, 0.16);
+  --blue: #2f54ff;      /* cobalt */
+  --black: #0b0b0c;
+  --ink: #111111;
+  --lime: #c8ff2e;      /* accent on dark */
+  --orange: #ff5a1f;    /* small pops */
+  --muted: #5d5d5d;
+  --cell: 28px;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-cobalt: var(--blue);
+  --color-coal: var(--black);
+  --color-ink: var(--ink);
+  --color-lime: var(--lime);
+  --color-orange: var(--orange);
+  --color-muted: var(--muted);
+  --font-display: var(--ff-display), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --font-sans: var(--ff-display), system-ui, sans-serif;
+}
+
+html { background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+body { overflow-x: hidden; font-family: var(--font-sans); }
+::selection { background: var(--lime); color: var(--ink); }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Hide native cursor only when the custom cursor is active */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+
+/* ── Grid paper backgrounds ── */
+.grid-paper {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+.grid-blue {
+  background-color: var(--blue);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+.grid-black {
+  background-color: var(--black);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+/* soft colour bleed between sections (like ink soaking into paper) */
+.fade-to-blue { position: relative; }
+.fade-to-blue::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 38%; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--blue));
+}
+.fade-to-black { position: relative; }
+.fade-to-black::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 26%; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--black));
+}
+
+/* ── Typography ── */
+.typewriter {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 2.1;
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+.title .accent { font-weight: 800; font-style: italic; letter-spacing: -0.06em; }
+
+/* Masked words for reveals */
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; padding-right: 0.06em; }
+.mask > span { display: inline-block; will-change: transform; }
+
+/* ── Stickers ── */
+.sticker { touch-action: none; user-select: none; -webkit-user-select: none; z-index: 5; cursor: grab; }
+.sticker.is-dragging { cursor: grabbing; }
+.sticker-float { animation: float 6s ease-in-out infinite; }
+.sticker-tilt {
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.22)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+.sticker:hover .sticker-tilt { transform: rotate(calc(var(--r, 0deg) + 7deg)) scale(1.06); }
+.sticker.is-dragging .sticker-tilt {
+  transform: rotate(calc(var(--r, 0deg) - 4deg)) scale(1.12);
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.3)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* Header: black text; once you scroll, a white bar appears behind it (class set in Header.tsx) */
+.site-header {
+  color: var(--ink);
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, padding 0.35s ease;
+}
+.site-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom-color: rgba(17, 17, 17, 0.08);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+/* while the full-screen menu is open, the header sits on black */
+html.menu-open .site-header { color: #fff; background: transparent; border-color: transparent; box-shadow: none; }
+html.menu-open, html.menu-open body { overflow: hidden; }
+
+@media (max-width: 1023px) {
+  .typewriter { line-height: 1.85; letter-spacing: 0.04em; }
+}
+
+/* Nav / link hover: underline wipe */
+.wipe { background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.wipe:hover, .wipe:focus-visible { background-size: 100% 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-float { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
